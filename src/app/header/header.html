@@ -1,0 +1,12 @@
+<!-- header.component.html -->
+<header class="header-container">
+  <div class="header-title">
+    <a routerLink="employeelist" routerLinkActive="active-link"> Percept Solutions PMO </a>
+  </div>
+  @if(isLoggedIn){
+  <div class="header-right">
+    <span>Welcome, {{ username }}</span>
+    <button class="logout-button" (click)="logout()">Logout</button>
+  </div>
+  }
+</header>

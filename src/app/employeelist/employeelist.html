@@ -1,0 +1,52 @@
+<div class="employee-container">
+  <div class="container">
+    <div class="header-row">
+      <h2>Employee List</h2>
+      <div class="button-row">
+        <button class="save-btn" routerLink="/newemployee" routerLinkActive="active-link">
+          Add new employee
+        </button>
+      </div>
+    </div>
+    <div class="controls-row">
+      <select>
+        <option value="">--select main Account--</option>
+        <option value="A">Option A</option>
+        <option value="B">Option B</option>
+      </select>
+      <select>
+        <option value="">--select end client--</option>
+        <option value="C">Option C</option>
+        <option value="D">Option D</option>
+      </select>
+      <input type="text" placeholder="Search..." />
+      <button class="filter-btn">Filter</button>
+    </div>
+  </div>
+  <table class="employee-table" *ngIf="employees.length > 0; else noData">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Main Account</th>
+        <th>End Client</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let emp of employees">
+        <td>
+          <a [routerLink]="['/employeedetails/', emp]">
+            {{ emp.full_name }}
+          </a>
+        </td>
+        <td>{{ emp.email }}</td>
+        <td>{{ emp.main_account }}</td>
+        <td>{{ emp.end_client }}</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <ng-template #noData>
+    <p class="no-data">No employees found.</p>
+  </ng-template>
+</div>

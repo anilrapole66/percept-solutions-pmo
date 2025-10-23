@@ -1,0 +1,82 @@
+<div class="employee-form-container" *ngIf="employee">
+  <h2> Employee Details</h2>
+
+  <form (ngSubmit)="saveEmployee()">
+    <!-- Basic info -->
+    <div class="form-group">
+      <label>Full Name</label>
+      <input type="text" [(ngModel)]="employee.full_name" name="name" required />
+    </div>
+
+    <div class="form-group">
+      <label>Email</label>
+      <input type="email" [(ngModel)]="employee.email" name="email" required />
+    </div>
+
+    <div class="form-group">
+      <label>Phone</label>
+      <input type="text" [(ngModel)]="employee.phone" name="phone" />
+    </div>
+
+    <div class="form-group">
+      <label>Client Account Manager</label>
+      <input type="text" [(ngModel)]="employee.client_account_manager" name="client_account_manager" />
+    </div>
+
+    <div class="form-group">
+      <label>Client Account Manager Email</label>
+      <input type="email" [(ngModel)]="employee.client_account_manager_email" name="client_account_manager_email" />
+    </div>
+
+    <!-- Dynamic Dropdowns -->
+    <div class="form-group">
+  <label>Date of Joining</label>
+  <input 
+    type="date" 
+    [(ngModel)]="employee.date_of_joining" 
+    name="date_of_joining"
+  />
+</div>
+
+    <div class="form-group">
+      <label>Pass Type</label>
+      <select [(ngModel)]="employee.pass_type_name" name="pass_type_name">
+        <option *ngFor="let type of passTypes" [value]="type.name">
+          {{ type.name }}
+        </option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>Main Account</label> 
+      <select [(ngModel)]="employee.main_account" name="main_account">
+        <option *ngFor="let account of mainAccounts" [value]="account.name">
+          {{ account.name }}
+        </option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>End Client</label>
+      <select [(ngModel)]="employee.end_client" name="end_client">
+        <option *ngFor="let client of endClients" [value]="client.name">
+          {{ client.name }}
+        </option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>Active</label>
+      <select [(ngModel)]="employee.is_active" name="is_active">
+        <option [ngValue]="true">Yes</option>
+        <option [ngValue]="false">No</option>
+      </select>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="save-btn">Save Changes</button>
+      <button type="button" class="cancel-btn" (click)="goBack()">Cancel</button>
+    </div>
+  </form>
+  <a routerLink="/employeelist" routerLinkActive="active-link"> back to list</a>
+</div>
