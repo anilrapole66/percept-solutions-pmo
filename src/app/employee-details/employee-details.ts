@@ -44,7 +44,7 @@ export class EmployeeDetails {
   /** Fetch dropdown data dynamically */
   loadDropdownData() {
     // Fetch main accounts
-    this.empdetailService.getEmployee().subscribe({
+    this.http.get(`http://127.0.0.1:8000/main_accounts/`).subscribe({
       next: (data: any) => (this.mainAccounts = data),
       error: (err) => console.error('Error fetching main clients:', err),
     });

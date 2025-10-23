@@ -15,7 +15,7 @@ export class EmployeeDetailsService {
   }
 
   getEmployee() {
-    return this.httpClient.get(`http://127.0.0.1:8000/main-accounts/`);
+    return this.httpClient.get(`http://127.0.0.1:8000/main_accounts/`);
   }
   getEmployeeDetails() {
     return this.httpClient.get<any[]>(`${this.apiUrl}/${this.full_name}/`);

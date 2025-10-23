@@ -14,6 +14,7 @@ import { HttpClient } from '@angular/common/http';
 })
 export class NewEmployee implements OnInit {
   employee: any = {};
+  id: string | null = null;
   mainAccounts: any[] = [];
   endClients: any[] = [];
   passTypes: any[] = [];
@@ -48,7 +49,7 @@ export class NewEmployee implements OnInit {
     });
 
     // Fetch end clients
-    this.httpclient.get('http://127.0.0.1:8000/end-client/').subscribe({
+    this.httpclient.get(`http://127.0.0.1:8000/api/end-clients/${this.id}`).subscribe({
       next: (data: any) => (this.endClients = data),
       error: (err) => console.error('Error fetching end clients:', err),
     });
