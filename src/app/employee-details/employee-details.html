@@ -1,5 +1,10 @@
 <div class="employee-form-container" *ngIf="employee">
-  <h2> Employee Details</h2>
+  <div class="form-header">
+    <button class="back-button" routerLink="/employeelist" routerLinkActive="active-link">
+      <i class="fa-solid fa-arrow-left"></i>
+    </button>
+    <h2>Employee Details</h2>
+  </div>
 
   <form (ngSubmit)="saveEmployee()">
     <!-- Basic info -->
@@ -20,37 +25,41 @@
 
     <div class="form-group">
       <label>Client Account Manager</label>
-      <input type="text" [(ngModel)]="employee.client_account_manager" name="client_account_manager" />
+      <input
+        type="text"
+        [(ngModel)]="employee.client_account_manager"
+        name="client_account_manager"
+      />
     </div>
 
     <div class="form-group">
       <label>Client Account Manager Email</label>
-      <input type="email" [(ngModel)]="employee.client_account_manager_email" name="client_account_manager_email" />
+      <input
+        type="email"
+        [(ngModel)]="employee.client_account_manager_email"
+        name="client_account_manager_email"
+      />
     </div>
 
     <!-- Dynamic Dropdowns -->
     <div class="form-group">
-  <label>Date of Joining</label>
-  <input 
-    type="date" 
-    [(ngModel)]="employee.date_of_joining" 
-    name="date_of_joining"
-  />
-</div>
+      <label>Date of Joining</label>
+      <input type="date" [(ngModel)]="employee.date_of_joining" name="date_of_joining" />
+    </div>
 
     <div class="form-group">
       <label>Pass Type</label>
       <select [(ngModel)]="employee.pass_type_name" name="pass_type_name">
-        <option *ngFor="let type of passTypes" [value]="type.name">
+        <option *ngFor="let type of passTypes" [value]="type.id">
           {{ type.name }}
         </option>
       </select>
     </div>
 
     <div class="form-group">
-      <label>Main Account</label> 
-      <select [(ngModel)]="employee.main_account" name="main_account">
-        <option *ngFor="let account of mainAccounts" [value]="account.name">
+      <label>Main Account</label>
+      <select [(ngModel)]="employee.main_account" name="main_account" (change)="onMainAccountChange($event)" required>
+        <option *ngFor="let account of mainAccounts" [value]="account.id">
           {{ account.name }}
         </option>
       </select>
@@ -59,7 +68,7 @@
     <div class="form-group">
       <label>End Client</label>
       <select [(ngModel)]="employee.end_client" name="end_client">
-        <option *ngFor="let client of endClients" [value]="client.name">
+        <option *ngFor="let client of endClients" [value]="client.id">
           {{ client.name }}
         </option>
       </select>
@@ -78,5 +87,4 @@
       <button type="button" class="cancel-btn" (click)="goBack()">Cancel</button>
     </div>
   </form>
-  <a routerLink="/employeelist" routerLinkActive="active-link"> back to list</a>
 </div>

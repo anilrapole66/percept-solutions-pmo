@@ -12,9 +12,9 @@ import { FormsModule } from '@angular/forms';
   styleUrl: './employee-details.css',
 })
 export class EmployeeDetails {
-  employee: any;
-  id: string | null = null;
-
+  employee: any = {};
+  employeeId!: number;
+  mainAccountsId: number | null = null;
   mainAccounts: any[] = [];
   endClients: any[] = [];
   passTypes: any[] = [];
@@ -28,17 +28,9 @@ export class EmployeeDetails {
   ) {}
 
   ngOnInit() {
-    this.id = this.route.snapshot.paramMap.get('id');
-    this.getEmployeeDetails();
+    this.employeeId = Number(this.route.snapshot.paramMap.get('id'));
     this.loadDropdownData();
-  }
-
-  /** Fetch selected employee details */
-  getEmployeeDetails() {
-    this.http.get(`http://127.0.0.1:8000/employee/${this.id}/`).subscribe({
-      next: (data: any) => (this.employee = data),
-      error: (err) => console.error('Error fetching employee:', err),
-    });
+    this.getEmployeeDetails(this.employeeId);
   }
 
   /** Fetch dropdown data dynamically */
@@ -50,10 +42,10 @@ export class EmployeeDetails {
     });
 
     // Fetch end clients
-    this.http.get('http://127.0.0.1:8000/end-client/').subscribe({
-      next: (data: any) => (this.endClients = data),
-      error: (err) => console.error('Error fetching end clients:', err),
-    });
+    // this.http.get(`http://127.0.0.1:8000/api/end_clients/${this.employeeId}`).subscribe({
+    //   next: (data: any) => (this.endClients = data),
+    //   error: (err) => console.error('Error fetching end clients:', err),
+    // });
 
     // Fetch pass types
     this.http.get('http://127.0.0.1:8000/pass_type/').subscribe({
@@ -64,17 +56,40 @@ export class EmployeeDetails {
     // Example static joining dates (you can load from API if needed)
     this.joiningDates = ['2021-01-10', '2022-05-20', '2023-03-12'];
   }
+  /** Fetch selected employee details */
+  getEmployeeDetails(employeeId: number) {
+    this.http.get(`http://127.0.0.1:8000/employee/${this.employeeId}/`).subscribe({
+      next: (data: any) => {
+        this.employee = data;
+      },
+      error: (err) => console.error('Error fetching employee:', err),
+    });
+  }
+
+  onMainAccountChange(event: Event) {
+    const selectElement = event.target as HTMLSelectElement;
+    const mainAccountId = Number(selectElement.value);
+    if (!isNaN(mainAccountId)) {
+      this.mainAccountsId = mainAccountId;
+      this.http.get(`http://127.0.0.1:8000/api/end_clients/${this.mainAccountsId}`).subscribe({
+        next: (data: any) => (this.endClients = data),
+        error: (err) => console.error('Error fetching end clients:', err),
+      });
+    }
+  }
 
   /** Update employee data */
   saveEmployee() {
-  this.http.put(`http://127.0.0.1:8000/update_employee/${this.id}/`, this.employee).subscribe({
-    next: () => {
-      alert('Employee updated successfully!');
-      this.router.navigate(['/employeelist']);
-    },
-    error: (err) => console.error('Error updating employee:', err),
-  });
-}
+    this.http
+      .put(`http://127.0.0.1:8000/update_employee/${this.employeeId}/`, this.employee)
+      .subscribe({
+        next: () => {
+          alert('Employee updated successfully!');
+          this.router.navigate(['/employeelist']);
+        },
+        error: (err) => console.error('Error updating employee:', err),
+      });
+  }
 
   goBack() {
     this.router.navigate(['/employeelist']);

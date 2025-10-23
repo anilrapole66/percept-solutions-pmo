@@ -1,5 +1,10 @@
 <div class="employee-form-container" *ngIf="employee">
-  <h2>Employee Details</h2>
+  <div class="form-header">
+    <button class="back-button" routerLink="/employeelist" routerLinkActive="active-link">
+      <i class="fa-solid fa-arrow-left"></i>
+    </button>
+    <h2>Employee Details</h2>
+  </div>
 
   <form (ngSubmit)="addNewEmployee()">
     <!-- Basic info -->
@@ -41,32 +46,39 @@
       <label>Date of Joining</label>
       <input type="date" [(ngModel)]="employee.date_of_joining" name="date_of_joining" />
 
-       <div class="form-group">
-      <label>Pass Type</label>
-      <select [(ngModel)]="employee.pass_type_name" name="pass_type_name">
-        <option *ngFor="let type of passTypes" [value]="type.name">
-          {{ type.name }}
-        </option>
-      </select>
-    </div>
+      <div class="form-group">
+        <label>Pass Type</label>
+        <select [(ngModel)]="employee.pass_type_name" name="pass_type_name">
+          <option *ngFor="let type of passTypes" [value]="type.id">
+            {{ type.name }}
+          </option>
+        </select>
+      </div>
 
-    <div class="form-group">
-      <label>Main Account</label> 
-      <select [(ngModel)]="employee.main_account" name="main_account">
-        <option *ngFor="let account of mainAccounts" [value]="account.name">
-          {{ account.name }}
-        </option>
-      </select>
-    </div>
+      <div class="form-group">
+        <label>Main Account</label>
+        <select
+          [(ngModel)]="employee.main_account"
+          name="main_account"
+          (change)="onMainAccountChange($event)"
+          required
+        >
+          <option value="">Select Main Account</option>
+          <option *ngFor="let account of mainAccounts" [value]="account.id">
+            {{ account.name }}
+          </option>
+        </select>
+      </div>
 
-    <div class="form-group">
-      <label>End Client</label>
-      <select [(ngModel)]="employee.end_client" name="end_client">
-        <option *ngFor="let client of endClients" [value]="client.name">
-          {{ client.name }}
-        </option>
-      </select>
-    </div>
+      <div class="form-group">
+        <label>End Client</label>
+        <select [(ngModel)]="employee.end_client" name="end_client">
+          <option value="">Select End Client</option>
+          <option *ngFor="let client of endClients" [value]="client.id">
+            {{ client.name }}
+          </option>
+        </select>
+      </div>
 
       <div class="form-group">
         <label>Active</label>
@@ -78,9 +90,8 @@
 
       <div class="form-actions">
         <button type="submit" class="save-btn">Add Employee</button>
+        <button type="submit" class="save-btn" onUpload(>upload excel</button>
       </div>
-
-      <a routerLink="/employeelist" routerLinkActive="active-link"> Back </a>
     </div>
   </form>
 </div>
