@@ -1,8 +1,9 @@
-import { Component } from '@angular/core';
+import { Component, ElementRef, ViewChild } from '@angular/core';
 import { EmployeeService } from '../services/employee-service';
 import { CommonModule } from '@angular/common';
 import { RouterOutlet, RouterLink, Router } from '@angular/router';
 import { EmployeeDetailsService } from '../services/employee-details-service';
+import { HttpClient } from '@angular/common/http';
 
 @Component({
   selector: 'app-employeelist',
@@ -12,8 +13,10 @@ import { EmployeeDetailsService } from '../services/employee-details-service';
 })
 export class Employeelist {
   employees: any[] = [];
+   @ViewChild('fileInput') fileInput!: ElementRef<HTMLInputElement>;
 
   constructor(
+  private http: HttpClient,
     private router: Router,
     private empService: EmployeeService,
     private empdetailService: EmployeeDetailsService
@@ -33,5 +36,34 @@ export class Employeelist {
   onNameClick(emp: any) {
     this.empdetailService.setEmployee();
     this.router.navigate(['/employeedetails']);
+  }
+  // Trigger hidden file input
+  triggerFileInput() {
+    this.fileInput.nativeElement.click();
+  } 
+   // Handle file selection
+  onFileSelected(event: any) {
+    const file: File = event.target.files[0];
+    if (file) {
+      this.uploadExcel(file);
+    }
+  }
+
+  // Upload to backend
+  uploadExcel(file: File) {
+    const formData = new FormData();
+    formData.append('file', file);
+    const uploadUrl = 'http://127.0.0.1:8000/api/upload_employees/';
+
+    this.http.post(uploadUrl, formData).subscribe({
+      next: (response) => {
+        alert('✅ File uploaded successfully!');
+        console.log('Upload success:', response);
+      },
+      error: (err) => {
+        alert('❌ Upload failed. Please try again.');
+        console.error('Upload error:', err);
+      },
+    });
   }
 }

@@ -31,5 +31,8 @@ export class Header implements OnInit {
     localStorage.removeItem('username');
     this.router.navigate(['/loginpage']);
   }
+  onUpload(){
+    this.router.navigate(['/timesheet']);
+  }
 
 }

@@ -11,6 +11,7 @@ import { HttpClient } from '@angular/common/http';
   imports: [CommonModule, FormsModule, RouterLink],
   templateUrl: './new-employee.html',
   styleUrls: ['./new-employee.css']
+
 })
 export class NewEmployee implements OnInit {
   employee: any = {};
@@ -34,7 +35,7 @@ export class NewEmployee implements OnInit {
 
   /** ✅ Add new employee */
   addNewEmployee() {
-    this.httpclient.post('http://127.0.0.1:8000/add-employee/', this.employee).subscribe({
+    this.httpclient.post('http://127.0.0.1:8000/add_employee/', this.employee).subscribe({
       next: () => {
         alert('✅ New employee added successfully!');
         this.router.navigate(['/employeelist']);

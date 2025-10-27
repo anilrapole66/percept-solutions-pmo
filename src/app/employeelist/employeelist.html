@@ -4,25 +4,37 @@
       <h2>Employee List</h2>
       <div class="button-row">
         <button class="save-btn" routerLink="/newemployee" routerLinkActive="active-link">
-          Add new employee
+          Add New Employee
         </button>
+        <button class="upload-btn" (click)="triggerFileInput()">Upload Excel</button>
+        <input
+          type="file"
+          #fileInput
+          (change)="onFileSelected($event)"
+          accept=".xlsx,.xls"
+          style="display: none"
+        />
       </div>
     </div>
+
     <div class="controls-row">
       <select>
-        <option value="">--select main Account--</option>
+        <option value="">-- Select Main Account --</option>
         <option value="A">Option A</option>
         <option value="B">Option B</option>
       </select>
+
       <select>
-        <option value="">--select end client--</option>
+        <option value="">-- Select End Client --</option>
         <option value="C">Option C</option>
         <option value="D">Option D</option>
       </select>
+
       <input type="text" placeholder="Search..." />
       <button class="filter-btn">Filter</button>
     </div>
   </div>
+
   <table class="employee-table" *ngIf="employees.length > 0; else noData">
     <thead>
       <tr>

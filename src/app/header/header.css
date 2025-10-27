@@ -59,6 +59,22 @@
   box-shadow: 0 4px 10px rgba(192, 57, 43, 0.5);
   transform: translateY(-1px);
 }
+/* ===== Buttons ===== */
+.save-btn {
+  background-color: #007bff;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  padding: 10px 20px;
+  font-size: 1em;
+  transition: background 0.2s;
+}
+
+.save-btn:hover {
+  background-color: #0056b3;
+}
+
 
 /* Responsive design */
 @media (max-width: 768px) {

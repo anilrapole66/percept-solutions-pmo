@@ -5,6 +5,7 @@
   </div>
   @if(isLoggedIn){
   <div class="header-right">
+    <button class="save-btn" (click)="onUpload()" >update timesheet</button>
     <span>Welcome, {{ username }}</span>
     <button class="logout-button" (click)="logout()">Logout</button>
   </div>
