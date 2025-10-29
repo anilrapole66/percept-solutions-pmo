@@ -4,14 +4,14 @@ import { FormsModule } from '@angular/forms';
 import { EmployeeDetailsService } from '../services/employee-details-service';
 import { Router, RouterLink } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
+import { environment } from '../environments/enivornment';
 
 @Component({
   selector: 'app-new-employee',
   standalone: true,
   imports: [CommonModule, FormsModule, RouterLink],
   templateUrl: './new-employee.html',
-  styleUrls: ['./new-employee.css']
-
+  styleUrls: ['./new-employee.css'],
 })
 export class NewEmployee implements OnInit {
   employee: any = {};
@@ -20,6 +20,8 @@ export class NewEmployee implements OnInit {
   endClients: any[] = [];
   passTypes: any[] = [];
   joiningDates: string[] = [];
+  
+  private baseUrl = environment.apiBaseUrl;
 
   constructor(
     private empdetailservice: EmployeeDetailsService,
@@ -35,7 +37,7 @@ export class NewEmployee implements OnInit {
 
   /** ✅ Add new employee */
   addNewEmployee() {
-    this.httpclient.post('http://127.0.0.1:8000/add_employee/', this.employee).subscribe({
+    this.httpclient.post(`${this.baseUrl}/add_employee/`, this.employee).subscribe({
       next: () => {
         alert('✅ New employee added successfully!');
         this.router.navigate(['/employeelist']);
@@ -49,7 +51,7 @@ export class NewEmployee implements OnInit {
 
   /** ✅ Load main accounts on init */
   loadMainAccounts() {
-    this.httpclient.get('http://127.0.0.1:8000/Main_Clients/').subscribe({
+    this.httpclient.get(`${this.baseUrl}/Main_Clients/`).subscribe({
       next: (data: any) => (this.mainAccounts = data),
       error: (err) => console.error('Error fetching main clients:', err),
     });
@@ -65,22 +67,20 @@ export class NewEmployee implements OnInit {
   //     });
   // }
   onMainAccountChange(event: Event) {
-  const selectElement = event.target as HTMLSelectElement;
-  const mainAccountId = Number(selectElement.value);
-  if (!isNaN(mainAccountId)) {
-    this.mainAccountsId = mainAccountId;
-    this.httpclient
-      .get(`http://127.0.0.1:8000/end_clients/${this.mainAccountsId}`)
-      .subscribe({
+    const selectElement = event.target as HTMLSelectElement;
+    const mainAccountId = Number(selectElement.value);
+    if (!isNaN(mainAccountId)) {
+      this.mainAccountsId = mainAccountId;
+      this.httpclient.get(`${this.baseUrl}/end_clients/${this.mainAccountsId}`).subscribe({
         next: (data: any) => (this.endClients = data),
         error: (err) => console.error('Error fetching end clients:', err),
       });
+    }
   }
-}
 
   /** ✅ Load pass types */
   loadPassTypes() {
-    this.httpclient.get('http://127.0.0.1:8000/pass_types/').subscribe({
+    this.httpclient.get(`${this.baseUrl}/pass_types/`).subscribe({
       next: (data: any) => (this.passTypes = data),
       error: (err) => console.error('Error fetching pass types:', err),
     });

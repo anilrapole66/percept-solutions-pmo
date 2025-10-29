@@ -12,7 +12,7 @@ export class EmployeeDetailsService {
   constructor(private httpClient: HttpClient) {}
 
   setEmployee() {
-    return this.httpClient.get(`http://127.0.0.1:8000/add-employee/`);
+    return this.httpClient.post(`${this.baseUrl}/add_employee/`, this.employee);
   }
 
   getEmployee() {
@@ -21,10 +21,5 @@ export class EmployeeDetailsService {
   getEmployeeDetails() {
     return this.httpClient.get<any[]>(`${this.baseUrl}/employee/`);
   }
-  loadDropdownData() {
-    // Fetch main accounts
-    return this.httpClient.get<any[]>(`${this.baseUrl}/main_accounts`);
-    // Fetch pass types
-    return this.httpClient.get<any[]>(`${this.baseUrl}/pass_type/`);
-  }
+
 }

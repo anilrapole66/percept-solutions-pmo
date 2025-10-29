@@ -63,7 +63,7 @@
           (change)="onMainAccountChange($event)"
           required
         >
-          <option >Select Main Account</option>
+          <option>Select Main Account</option>
           <option *ngFor="let account of mainAccounts" [value]="account.id">
             {{ account.name }}
           </option>

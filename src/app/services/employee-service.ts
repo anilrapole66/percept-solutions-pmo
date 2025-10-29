@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 import { environment } from '../environments/enivornment';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class EmployeeService {
   private baseUrl = environment.apiBaseUrl;
@@ -14,5 +14,4 @@ export class EmployeeService {
   getEmployees(): Observable<any[]> {
     return this.httpClient.get<any[]>(`${this.baseUrl}/employee_list/`);
   }
-  
 }

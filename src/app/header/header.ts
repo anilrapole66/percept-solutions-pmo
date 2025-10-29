@@ -18,12 +18,12 @@ export class Header implements OnInit {
 
   ngOnInit() {
     this.authService.isLoggedIn$.subscribe((loggedIn) => {
-    this.isLoggedIn = loggedIn;
-  });
+      this.isLoggedIn = loggedIn;
+    });
 
-  this.authService.username$.subscribe((name) => {
-    this.username = name;
-  });
+    this.authService.username$.subscribe((name) => {
+      this.username = name;
+    });
   }
 
   logout() {
@@ -31,8 +31,7 @@ export class Header implements OnInit {
     localStorage.removeItem('username');
     this.router.navigate(['/loginpage']);
   }
-  onUpload(){
+  onUpload() {
     this.router.navigate(['/timesheet']);
   }
-
 }

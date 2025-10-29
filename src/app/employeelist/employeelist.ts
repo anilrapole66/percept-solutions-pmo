@@ -9,25 +9,24 @@ import { FormsModule } from '@angular/forms';
 
 @Component({
   selector: 'app-employeelist',
-  imports: [CommonModule, RouterLink,FormsModule],
+  imports: [CommonModule, RouterLink, FormsModule],
   templateUrl: './employeelist.html',
   styleUrl: './employeelist.css',
 })
 export class Employeelist {
   employees: any[] = [];
-   @ViewChild('fileInput') fileInput!: ElementRef<HTMLInputElement>;
+  @ViewChild('fileInput') fileInput!: ElementRef<HTMLInputElement>;
 
-   private baseUrl = environment.apiBaseUrl;
+  private baseUrl = environment.apiBaseUrl;
 
   constructor(
-  private http: HttpClient,
+    private http: HttpClient,
     private router: Router,
     private empService: EmployeeService,
     private empdetailService: EmployeeDetailsService
   ) {}
   ngOnInit() {
     this.loadEmployees();
-
   }
 
   loadEmployees() {
@@ -44,8 +43,8 @@ export class Employeelist {
   // Trigger hidden file input
   triggerFileInput() {
     this.fileInput.nativeElement.click();
-  } 
-   // Handle file selection
+  }
+  // Handle file selection
   onFileSelected(event: any) {
     const file: File = event.target.files[0];
     if (file) {
@@ -57,7 +56,7 @@ export class Employeelist {
   uploadExcel(file: File) {
     const formData = new FormData();
     formData.append('file', file);
-    const uploadUrl = 'http://127.0.0.1:8000/upload_employee_excel/';
+    const uploadUrl = `${this.baseUrl}/upload_employee_excel/`;
 
     this.http.post(uploadUrl, formData).subscribe({
       next: (response) => {
