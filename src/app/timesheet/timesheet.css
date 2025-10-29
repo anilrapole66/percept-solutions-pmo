@@ -1,99 +1,212 @@
+
+/* === Main Container === */
 .timesheet-container {
   width: 95%;
-  max-width: 1100px;
-  margin: 30px auto;
-  padding: 20px;
-  background: #f4f6f9;
-  border-radius: 10px;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  max-width: 1200px;
+  margin: 40px auto;
+  padding: 25px 30px;
+  background: #ffffff;
+  border-radius: 16px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
   overflow-x: auto;
+  font-family: "Inter", "Segoe UI", sans-serif;
 }
-
+ 
+/* === Header === */
 .header {
   display: flex;
   align-items: center;
-  gap: 12px;
-  margin-bottom: 20px;
+  gap: 14px;
+  margin-bottom: 25px;
 }
-
+ 
 .header h2 {
-  font-size: 24px;
-  color: #2c3e50;
+  font-size: 26px;
+  color: #1e293b;
   margin: 0;
+  font-weight: 600;
 }
-
+ 
 .back-button {
   background: none;
   border: none;
   font-size: 22px;
-  color: #007bff;
+  color: #2563eb;
   cursor: pointer;
-  transition: color 0.2s ease;
+  transition: transform 0.2s ease, color 0.3s ease;
 }
-
+ 
 .back-button:hover {
-  color: #0056b3;
-  background: none;
+  color: #1d4ed8;
+  transform: translateX(-3px);
 }
-
-.week-selector {
-  text-align: center;
+ 
+/* === Month Selector === */
+.month-selector {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  margin-bottom: 25px;
+  font-weight: 500;
+  color: #334155;
+}
+ 
+.month-selector input[type="month"] {
+  padding: 6px 10px;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 14px;
+  transition: border-color 0.3s ease;
+}
+ 
+.month-selector input[type="month"]:focus {
+  border-color: #2563eb;
+  outline: none;
+}
+ 
+/* === Week Navigation === */
+.week-navigation {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #f8fafc;
+  padding: 10px 15px;
+  border-radius: 10px;
   margin-bottom: 15px;
+  border: 1px solid #e2e8f0;
 }
-
-input[type='week'] {
-  padding: 5px;
-  border-radius: 5px;
-  border: 1px solid #ccc;
+ 
+.week-navigation h3 {
+  font-size: 18px;
+  color: #0f172a;
+  font-weight: 600;
 }
-
+ 
+.week-navigation button {
+  background-color: #2563eb;
+  color: white;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: background 0.3s ease, transform 0.2s ease;
+}
+ 
+.week-navigation button:hover:not(:disabled) {
+  background-color: #1d4ed8;
+  transform: translateY(-1px);
+}
+ 
+.week-navigation button:disabled {
+  background-color: #cbd5e1;
+  cursor: not-allowed;
+}
+ 
+/* === Table Styling === */
 .timesheet-table {
   width: 100%;
   border-collapse: collapse;
-  text-align: center;
   background: white;
-  min-width: 900px;
-  table-layout: fixed;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
 }
-
+ 
 .timesheet-table th,
 .timesheet-table td {
-  border: 1px solid #ccc;
-  padding: 8px;
-  word-wrap: break-word;
+  border: 1px solid #e2e8f0;
+  padding: 10px 8px;
+  text-align: center;
+  vertical-align: middle;
+  font-size: 14px;
+  color: #334155;
 }
-
+ 
 .timesheet-table th {
-  background-color: #007bff;
-  color: white;
-  white-space: nowrap;
+  background-color: #2563eb;
+  color: #fff;
+  font-weight: 600;
 }
-
+ 
+.timesheet-table tbody tr:nth-child(even) {
+  background-color: #f9fafb;
+}
+ 
+.timesheet-table tbody tr:hover {
+  background-color: #eff6ff;
+}
+ 
+/* === Inputs & Selects === */
 select,
-input[type='number'] {
+input[type="number"] {
   width: 85px;
-  padding: 5px;
-  border: 1px solid #ccc;
-  border-radius: 5px;
+  padding: 6px;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 8px;
+  background-color: #fff;
+  font-size: 14px;
+  transition: border-color 0.3s ease, background 0.2s ease;
   text-align: center;
 }
-
+ 
+select:focus,
+input[type="number"]:focus {
+  border-color: #2563eb;
+  outline: none;
+  background-color: #f1f5ff;
+}
+ 
+/* === Actions === */
 .actions {
   display: flex;
   justify-content: flex-end;
-  gap: 10px;
-  margin-top: 15px;
+  gap: 12px;
+  margin-top: 25px;
 }
-
-button {
-  background-color: #007bff;
+ 
+.actions button {
+  background-color: #2563eb;
   color: white;
   border: none;
-  padding: 8px 15px;
-  border-radius: 5px;
+  padding: 10px 16px;
+  border-radius: 10px;
   cursor: pointer;
+  font-weight: 500;
+  transition: background 0.3s ease, transform 0.2s ease;
 }
-
-button:hover {
-  background-color: #0056b3;
+ 
+.actions button:hover {
+  background-color: #1d4ed8;
+  transform: translateY(-1px);
+}
+ 
+/* === Subtle Enhancements === */
+tfoot th {
+  background: #f1f5f9;
+  font-weight: 600;
+  color: #1e293b;
+}
+ 
+@media (max-width: 768px) {
+  .timesheet-container {
+    padding: 15px;
+  }
+ 
+  .timesheet-table th,
+  .timesheet-table td {
+    font-size: 12px;
+    padding: 6px;
+  }
+ 
+  select,
+  input[type="number"] {
+    width: 70px;
+    font-size: 12px;
+  }
+ 
+  .week-navigation h3 {
+    font-size: 16px;
+  }
 }

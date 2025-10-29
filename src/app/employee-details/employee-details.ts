@@ -1,9 +1,9 @@
 import { Component } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { EmployeeDetailsService } from '../services/employee-details-service';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
+import { environment } from '../environments/enivornment';
 
 @Component({
   selector: 'app-employee-details',
@@ -14,81 +14,108 @@ import { FormsModule } from '@angular/forms';
 export class EmployeeDetails {
   employee: any = {};
   employeeId!: number;
-  mainAccountsId: number | null = null;
   mainAccounts: any[] = [];
   endClients: any[] = [];
   passTypes: any[] = [];
-  joiningDates: string[] = [];
+  isLoading: boolean = true; // for UX (optional)
 
-  constructor(
-    private route: ActivatedRoute,
-    private http: HttpClient,
-    private router: Router,
-    private empdetailService: EmployeeDetailsService
-  ) {}
+  private baseUrl = environment.apiBaseUrl;
+
+  constructor(private route: ActivatedRoute, private http: HttpClient, private router: Router) {}
 
   ngOnInit() {
     this.employeeId = Number(this.route.snapshot.paramMap.get('id'));
-    this.loadDropdownData();
     this.getEmployeeDetails(this.employeeId);
   }
 
-  /** Fetch dropdown data dynamically */
-  loadDropdownData() {
-    // Fetch main accounts
-    this.http.get(`http://127.0.0.1:8000/main_accounts/`).subscribe({
-      next: (data: any) => (this.mainAccounts = data),
-      error: (err) => console.error('Error fetching main clients:', err),
-    });
-
-    // Fetch end clients
-    // this.http.get(`http://127.0.0.1:8000/api/end_clients/${this.employeeId}`).subscribe({
-    //   next: (data: any) => (this.endClients = data),
-    //   error: (err) => console.error('Error fetching end clients:', err),
-    // });
-
-    // Fetch pass types
-    this.http.get('http://127.0.0.1:8000/pass_type/').subscribe({
-      next: (data: any) => (this.passTypes = data),
-      error: (err) => console.error('Error fetching pass types:', err),
-    });
-
-    // Example static joining dates (you can load from API if needed)
-    this.joiningDates = ['2021-01-10', '2022-05-20', '2023-03-12'];
-  }
-  /** Fetch selected employee details */
+  /** Step 1️⃣ - Get Employee Details First */
   getEmployeeDetails(employeeId: number) {
-    this.http.get(`http://127.0.0.1:8000/employee/${this.employeeId}/`).subscribe({
+    this.http.get(`${this.baseUrl}/employee_details/${employeeId}/`).subscribe({
       next: (data: any) => {
         this.employee = data;
+        console.log('✅ Employee loaded:', this.employee);
+
+        // After getting employee → load dropdowns
+        this.loadDropdownData();
       },
-      error: (err) => console.error('Error fetching employee:', err),
+      error: (err) => console.error('Error fetching employee details:', err),
     });
   }
 
+  /** Step 2️⃣ - Load dropdown data after employee is loaded */
+ loadDropdownData() {
+  Promise.all([
+    this.http.get(`${this.baseUrl}/Main_Clients/`).toPromise(),
+    this.http.get(`${this.baseUrl}/pass_types/`).toPromise(),
+  ])
+    .then(([mainAccountsData, passTypesData]: any) => {
+      this.mainAccounts = mainAccountsData;
+      this.passTypes = passTypesData;
+
+      // 🟢 Map main_account_name → id
+      const matchedMain = this.mainAccounts.find(
+        (m) => m.name === this.employee.main_account_name
+      );
+      if (matchedMain) this.employee.main_account = matchedMain.id;
+
+      // 🟢 Map pass_type_name → id (if exists in employee)
+      if (this.employee.pass_type_name) {
+        const matchedPass = this.passTypes.find(
+          (p) => p.migrant_name === this.employee.pass_type_name
+        );
+        if (matchedPass) this.employee.pass_type = matchedPass.id;
+      }
+
+      // 🟢 Load end clients after main account
+      if (this.employee.main_account) {
+        this.loadEndClients(this.employee.main_account, () => {
+          const matchedEnd = this.endClients.find(
+            (c) => c.name === this.employee.end_client_name
+          );
+          if (matchedEnd) this.employee.end_client = matchedEnd.id;
+        });
+      }
+    })
+    .catch((err) => console.error('Error loading dropdowns:', err));
+}
+
+
+  /** Load end clients dynamically */
+  loadEndClients(mainAccountId: number, callback?: () => void) {
+    this.http.get(`${this.baseUrl}/end_clients/${mainAccountId}/`).subscribe({
+      next: (data: any) => {
+        this.endClients = data;
+        if (callback) callback(); // run mapping after load
+      },
+      error: (err) => console.error('Error fetching end clients:', err),
+    });
+  }
+
+  /** Step 3️⃣ - Handle Main Account change manually */
   onMainAccountChange(event: Event) {
     const selectElement = event.target as HTMLSelectElement;
     const mainAccountId = Number(selectElement.value);
     if (!isNaN(mainAccountId)) {
-      this.mainAccountsId = mainAccountId;
-      this.http.get(`http://127.0.0.1:8000/api/end_clients/${this.mainAccountsId}`).subscribe({
-        next: (data: any) => (this.endClients = data),
-        error: (err) => console.error('Error fetching end clients:', err),
-      });
+      this.employee.main_account = mainAccountId;
+      this.loadEndClients(mainAccountId);
+      this.employee.end_client = null;
     }
   }
 
-  /** Update employee data */
+  /** Comparison helper for ngModel binding */
+  compareById(o1: any, o2: any): boolean {
+    return o1 === o2;
+  }
+
+  /** Save employee updates */
   saveEmployee() {
-    this.http
-      .put(`http://127.0.0.1:8000/update_employee/${this.employeeId}/`, this.employee)
-      .subscribe({
-        next: () => {
-          alert('Employee updated successfully!');
-          this.router.navigate(['/employeelist']);
-        },
-        error: (err) => console.error('Error updating employee:', err),
-      });
+    this.http.put(`${this.baseUrl}/employees/${this.employeeId}/update/`, this.employee).subscribe({
+      next: () => {
+        alert('✅ Employee updated successfully!');
+        this.router.navigate(['/employeelist']);
+      },
+      error: (err) => console.error('Error updating employee:', err),
+    });
   }
 
   goBack() {

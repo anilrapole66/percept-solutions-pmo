@@ -49,7 +49,7 @@ export class NewEmployee implements OnInit {
 
   /** ✅ Load main accounts on init */
   loadMainAccounts() {
-    this.httpclient.get('http://127.0.0.1:8000/main_accounts/').subscribe({
+    this.httpclient.get('http://127.0.0.1:8000/Main_Clients/').subscribe({
       next: (data: any) => (this.mainAccounts = data),
       error: (err) => console.error('Error fetching main clients:', err),
     });
@@ -70,7 +70,7 @@ export class NewEmployee implements OnInit {
   if (!isNaN(mainAccountId)) {
     this.mainAccountsId = mainAccountId;
     this.httpclient
-      .get(`http://127.0.0.1:8000/api/end_clients/${this.mainAccountsId}`)
+      .get(`http://127.0.0.1:8000/end_clients/${this.mainAccountsId}`)
       .subscribe({
         next: (data: any) => (this.endClients = data),
         error: (err) => console.error('Error fetching end clients:', err),
@@ -80,7 +80,7 @@ export class NewEmployee implements OnInit {
 
   /** ✅ Load pass types */
   loadPassTypes() {
-    this.httpclient.get('http://127.0.0.1:8000/pass_type/').subscribe({
+    this.httpclient.get('http://127.0.0.1:8000/pass_types/').subscribe({
       next: (data: any) => (this.passTypes = data),
       error: (err) => console.error('Error fetching pass types:', err),
     });

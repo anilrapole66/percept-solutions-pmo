@@ -49,8 +49,8 @@
       <div class="form-group">
         <label>Pass Type</label>
         <select [(ngModel)]="employee.pass_type_name" name="pass_type_name">
-          <option *ngFor="let type of passTypes" [value]="type.id">
-            {{ type.name }}
+          <option *ngFor="let type of passTypes" [value]="type.migrant_name">
+            {{ type.migrant_name }}
           </option>
         </select>
       </div>
@@ -63,7 +63,7 @@
           (change)="onMainAccountChange($event)"
           required
         >
-          <option value="">Select Main Account</option>
+          <option >Select Main Account</option>
           <option *ngFor="let account of mainAccounts" [value]="account.id">
             {{ account.name }}
           </option>
@@ -90,7 +90,6 @@
 
       <div class="form-actions">
         <button type="submit" class="save-btn">Add Employee</button>
-  
       </div>
     </div>
   </form>

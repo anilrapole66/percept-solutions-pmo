@@ -4,16 +4,20 @@ import { CommonModule } from '@angular/common';
 import { RouterOutlet, RouterLink, Router } from '@angular/router';
 import { EmployeeDetailsService } from '../services/employee-details-service';
 import { HttpClient } from '@angular/common/http';
+import { environment } from '../environments/enivornment';
+import { FormsModule } from '@angular/forms';
 
 @Component({
   selector: 'app-employeelist',
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink,FormsModule],
   templateUrl: './employeelist.html',
   styleUrl: './employeelist.css',
 })
 export class Employeelist {
   employees: any[] = [];
    @ViewChild('fileInput') fileInput!: ElementRef<HTMLInputElement>;
+
+   private baseUrl = environment.apiBaseUrl;
 
   constructor(
   private http: HttpClient,
@@ -53,7 +57,7 @@ export class Employeelist {
   uploadExcel(file: File) {
     const formData = new FormData();
     formData.append('file', file);
-    const uploadUrl = 'http://127.0.0.1:8000/api/upload_employees/';
+    const uploadUrl = 'http://127.0.0.1:8000/upload_employee_excel/';
 
     this.http.post(uploadUrl, formData).subscribe({
       next: (response) => {
