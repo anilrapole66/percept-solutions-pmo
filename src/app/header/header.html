@@ -1,13 +1,13 @@
-<!-- header.component.html -->
 <header class="header-container">
   <div class="header-title">
-    <a routerLink="employeelist" routerLinkActive="active-link"> Percept Solutions PMO </a>
+    <a routerLink="/employeelist" routerLinkActive="active-link">Percept Solutions PMO</a>
   </div>
-  @if(isLoggedIn){
-  <div class="header-right">
-    <button class="save-btn" (click)="onUpload()">update timesheet</button>
-    <span>Welcome, {{ username }}</span>
-    <button class="logout-button" (click)="logout()">Logout</button>
-  </div>
+
+  @if (isLoggedIn) {
+    <div class="header-right">
+      <button class="save-btn" (click)="onUpload()">Update Timesheet</button>
+      <span>Welcome, {{ username }}</span>
+      <button class="logout-button" (click)="logout()">Logout</button>
+    </div>
   }
 </header>

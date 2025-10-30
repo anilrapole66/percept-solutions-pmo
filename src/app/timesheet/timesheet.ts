@@ -4,11 +4,13 @@ import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { environment } from '../environments/enivornment';
+import { AuthService } from '../services/auth-service';
 
 interface Task {
-  task: string;
-  type: string;
+  task: number | null;
+  type: number | null;
   hours: number[];
+  typeOptions?: any[];
 }
 
 interface Day {
@@ -21,6 +23,7 @@ interface Week {
   startDate: Date;
   endDate: Date;
   days: Day[];
+  tasks: Task[]; // ✅ Added: store tasks for each week
 }
 
 @Component({
@@ -34,29 +37,29 @@ export class Timesheet implements OnInit {
   selectedMonth: string = '';
   weeks: Week[] = [];
   currentWeekIndex: number = 0;
+  userId!: number | null;
 
-  // Dropdown options
   taskOptions: any[] = [];
-  typeOptions: any[] = [];
-  taskOptionId: number | null = null;
-
-  currentTasks: Task[] = [];
   private baseUrl = environment.apiBaseUrl;
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient,private authService: AuthService) {}
+
   ngOnInit(): void {
+    this.userId = this.authService.getUserId();
+    console.log('Logged user ID:', this.userId);
     this.loadTaskOptions();
   }
 
   get currentWeek(): Week {
     return this.weeks[this.currentWeekIndex];
-  }
+  } 
 
   onMonthChange() {
     if (this.selectedMonth) {
       this.generateWeeksForMonth(this.selectedMonth);
       this.currentWeekIndex = 0;
-      this.initializeTimesheet();
+      // Try to fetch user’s existing timesheet
+      this.getTimesheetByUser(1); // ✅ Replace 1 with logged-in user ID
     }
   }
 
@@ -85,18 +88,20 @@ export class Timesheet implements OnInit {
         current.setDate(current.getDate() + 1);
       }
 
-      weeks.push({ startDate: start, endDate: end, days });
+      // ✅ Initialize tasks per week
+      weeks.push({
+        startDate: start,
+        endDate: end,
+        days,
+        tasks: [
+          { task: null, type: null, hours: Array(7).fill(0), typeOptions: [] },
+          { task: null, type: null, hours: Array(7).fill(0), typeOptions: [] },
+          { task: null, type: null, hours: Array(7).fill(0), typeOptions: [] },
+        ],
+      });
     }
 
     this.weeks = weeks;
-  }
-
-  initializeTimesheet() {
-    this.currentTasks = [
-      { task: 'Development', type: 'Billable', hours: Array(7).fill(0) },
-      { task: 'Testing', type: 'Billable', hours: Array(7).fill(0) },
-      { task: 'Meetings', type: 'Non-Billable', hours: Array(7).fill(0) },
-    ];
   }
 
   loadTaskOptions() {
@@ -106,52 +111,53 @@ export class Timesheet implements OnInit {
     });
   }
 
-  onTaskChange(event: Event) {
-    const selectElement = event.target as HTMLSelectElement;
-    const taskOptionId = Number(selectElement.value);
-    if (!isNaN(taskOptionId)) {
-      this.taskOptionId = taskOptionId;
-      this.http.get(`${this.baseUrl}/types/${this.taskOptionId}`).subscribe({
-        next: (data: any) => (this.typeOptions = data),
+  onTaskChange(taskRow: Task) {
+    if (taskRow.task) {
+      this.http.get(`${this.baseUrl}/types/${taskRow.task}/`).subscribe({
+        next: (data: any) => (taskRow.typeOptions = data),
         error: (err) => console.error('Error fetching types:', err),
       });
+    } else {
+      taskRow.typeOptions = [];
+      taskRow.type = null;
     }
   }
 
+  // ✅ Helper getters to compute totals for current week
   getTaskTotal(task: Task): number {
     return task.hours.reduce((sum, val) => sum + (val || 0), 0);
   }
 
   getDayTotal(dayIndex: number): number {
-    return this.currentTasks.reduce((sum, task) => sum + (task.hours[dayIndex] || 0), 0);
+    return this.currentWeek.tasks.reduce((sum, task) => sum + (task.hours[dayIndex] || 0), 0);
   }
 
   getGrandTotal(): number {
-    return this.currentTasks.reduce((sum, task) => sum + this.getTaskTotal(task), 0);
+    return this.currentWeek.tasks.reduce((sum, task) => sum + this.getTaskTotal(task), 0);
   }
 
   prevWeek() {
     if (this.currentWeekIndex > 0) {
       this.currentWeekIndex--;
-      this.initializeTimesheet();
     }
   }
 
   nextWeek() {
     if (this.currentWeekIndex < this.weeks.length - 1) {
       this.currentWeekIndex++;
-      this.initializeTimesheet();
     }
   }
 
   addTask() {
-    this.currentTasks.push({
-      task: this.taskOptions[0].id,
-      type: this.typeOptions[0].id,
+    this.currentWeek.tasks.push({
+      task: null,
+      type: null,
       hours: Array(7).fill(0),
+      typeOptions: [],
     });
   }
 
+  // ✅ Create or Update timesheet to backend
   submitTimesheet() {
     if (!this.selectedMonth) {
       alert('Please select a month before submitting.');
@@ -159,13 +165,50 @@ export class Timesheet implements OnInit {
     }
 
     const payload = {
+      user_id: this.userId, // Replace with actual logged user
       month: this.selectedMonth,
-      weeks: this.weeks,
-      tasks: this.currentTasks,
-      totalHours: this.getGrandTotal(),
+      weeks: this.weeks.map((w) => ({
+        startDate: w.startDate,
+        endDate: w.endDate,
+        tasks: w.tasks.map((t) => ({
+          task: t.task,
+          type: t.type,
+          hours: t.hours,
+        })),
+      })),
     };
 
-    console.log('✅ Submitted Timesheet:', payload);
-    alert(`✅ Timesheet for ${this.selectedMonth} submitted successfully!`);
+    this.http.post(`${this.baseUrl}/timesheet/save/`, payload).subscribe({
+      next: (res) => {
+        console.log('✅ Timesheet saved:', res);
+        alert('Timesheet submitted successfully!');
+      },
+      error: (err) => {
+        console.error('❌ Error submitting timesheet:', err);
+        alert('Error submitting timesheet.');
+      },
+    });
+  }
+
+  // ✅ Fetch user’s timesheet from backend
+  getTimesheetByUser(userId: number) {
+    this.http.get(`${this.baseUrl}/timesheet/${userId}/`).subscribe({
+      next: (data: any) => {
+        if (data && data.weeks) {
+          // Restore data into week objects
+          this.weeks.forEach((week, i) => {
+            if (data.weeks[i]) {
+              week.tasks = data.weeks[i].tasks.map((t: any) => ({
+                task: t.task,
+                type: t.type,
+                hours: t.hours,
+                typeOptions: [],
+              }));
+            }
+          });
+        }
+      },
+      error: (err) => console.error('Error fetching user timesheet:', err),
+    });
   }
 }

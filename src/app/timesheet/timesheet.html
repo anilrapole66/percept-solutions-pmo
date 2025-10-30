@@ -1,5 +1,4 @@
 <div class="timesheet-container">
-  <!-- Header -->
   <div class="header">
     <button class="back-button" routerLink="/employeelist">
       <i class="fa-solid fa-arrow-left"></i>
@@ -7,29 +6,23 @@
     <h2>Monthly Timesheet</h2>
   </div>
 
-  <!-- Month Selector -->
   <div class="month-selector">
     <label>Select Month:</label>
     <input type="month" [(ngModel)]="selectedMonth" (change)="onMonthChange()" />
   </div>
 
-  <!-- Week Data -->
   <div *ngIf="weeks.length > 0">
-    <!-- Week Navigation -->
     <div class="week-navigation">
       <h3>
-        Week {{ currentWeekIndex + 1 }} ({{ currentWeek.startDate | date : 'MMM d' }} -
-        {{ currentWeek.endDate | date : 'MMM d' }})
+        Week {{ currentWeekIndex + 1 }}
+        ({{ currentWeek.startDate | date : 'MMM d' }} - {{ currentWeek.endDate | date : 'MMM d' }})
       </h3>
       <button (click)="nextWeek()" [disabled]="currentWeekIndex === weeks.length - 1">
         Next ➡️
       </button>
-      <span>
-        <button (click)="prevWeek()" [disabled]="currentWeekIndex === 0">⬅️ Previous</button>
-      </span>
+      <button (click)="prevWeek()" [disabled]="currentWeekIndex === 0">⬅️ Previous</button>
     </div>
 
-    <!-- Timesheet Table -->
     <table class="timesheet-table">
       <thead>
         <tr>
@@ -41,18 +34,17 @@
       </thead>
 
       <tbody>
-        <tr *ngFor="let task of currentTasks">
+        <tr *ngFor="let task of currentWeek.tasks">
           <td>
-            <select [(ngModel)]="task.task" (change)="onTaskChange($event)" required>
+            <select [(ngModel)]="task.task" (change)="onTaskChange(task)" required>
               <option value="">-- Select Task --</option>
               <option *ngFor="let t of taskOptions" [value]="t.id">{{ t.name }}</option>
             </select>
           </td>
-
           <td>
             <select [(ngModel)]="task.type" required>
               <option value="">-- Select Type --</option>
-              <option *ngFor="let ty of typeOptions" [value]="ty.id">{{ ty.name }}</option>
+              <option *ngFor="let ty of task.typeOptions" [value]="ty.id">{{ ty.name }}</option>
             </select>
           </td>
 
@@ -76,7 +68,6 @@
       </tfoot>
     </table>
 
-    <!-- Actions -->
     <div class="actions">
       <button (click)="addTask()">+ Add Row</button>
       <button (click)="submitTimesheet()">Submit Monthly Timesheet</button>
