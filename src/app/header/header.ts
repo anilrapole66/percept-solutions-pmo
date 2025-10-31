@@ -6,18 +6,17 @@ import { AuthService } from '../services/auth-service';
 @Component({
   selector: 'app-header',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [RouterLink, CommonModule],
   templateUrl: './header.html',
   styleUrl: './header.css',
 })
 export class Header implements OnInit {
-  username: string = '';
+  username = '';
   isLoggedIn: boolean = false;
 
   constructor(private router: Router, private authService: AuthService) {}
 
-  ngOnInit(): void {
-    // ✅ subscribe to AuthService subjects
+  ngOnInit() {
     this.authService.isLoggedIn$.subscribe((loggedIn) => {
       this.isLoggedIn = loggedIn;
     });
@@ -27,12 +26,12 @@ export class Header implements OnInit {
     });
   }
 
-  logout(): void {
+  logout() {
     this.authService.logout();
+    localStorage.removeItem('username');
     this.router.navigate(['/loginpage']);
   }
-
-  onUpload(): void {
+  onUpload() {
     this.router.navigate(['/timesheet']);
   }
 }

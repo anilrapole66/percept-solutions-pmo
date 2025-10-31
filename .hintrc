@@ -21,8 +21,7 @@
       "default",
       {
         "ignore": [
-          "input[type=week]",
-          "input[type=month]"
+          "input[type=week]"
         ]
       }
     ]

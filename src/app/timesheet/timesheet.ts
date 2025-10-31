@@ -34,25 +34,24 @@ interface Week {
   styleUrls: ['./timesheet.css'],
 })
 export class Timesheet implements OnInit {
+  userId!: number | null;
   selectedMonth: string = '';
   weeks: Week[] = [];
   currentWeekIndex: number = 0;
-  userId!: number | null;
 
   taskOptions: any[] = [];
   private baseUrl = environment.apiBaseUrl;
 
-  constructor(private http: HttpClient,private authService: AuthService) {}
+  constructor(private http: HttpClient, private authService: AuthService) {}
 
   ngOnInit(): void {
     this.userId = this.authService.getUserId();
-    console.log('Logged user ID:', this.userId);
     this.loadTaskOptions();
   }
 
   get currentWeek(): Week {
     return this.weeks[this.currentWeekIndex];
-  } 
+  }
 
   onMonthChange() {
     if (this.selectedMonth) {
@@ -165,11 +164,11 @@ export class Timesheet implements OnInit {
     }
 
     const payload = {
-      user_id: this.userId, // Replace with actual logged user
+      user_id: this.userId, // logged-in user ID
       month: this.selectedMonth,
       weeks: this.weeks.map((w) => ({
-        startDate: w.startDate,
-        endDate: w.endDate,
+        startDate: this.formatDate(w.startDate),
+        endDate: this.formatDate(w.endDate),
         tasks: w.tasks.map((t) => ({
           task: t.task,
           type: t.type,
@@ -177,8 +176,7 @@ export class Timesheet implements OnInit {
         })),
       })),
     };
-
-    this.http.post(`${this.baseUrl}/timesheet/save/`, payload).subscribe({
+    this.http.post(`${this.baseUrl}/timesheet_save/${this.userId}/`, payload).subscribe({
       next: (res) => {
         console.log('✅ Timesheet saved:', res);
         alert('Timesheet submitted successfully!');
@@ -188,6 +186,13 @@ export class Timesheet implements OnInit {
         alert('Error submitting timesheet.');
       },
     });
+  }
+
+  private formatDate(date: any): string {
+    if (!date) return '';
+    const d = new Date(date);
+    // Format as YYYY-MM-DD (no time)
+    return d.toISOString().split('T')[0];
   }
 
   // ✅ Fetch user’s timesheet from backend

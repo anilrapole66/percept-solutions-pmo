@@ -7,7 +7,7 @@ import { environment } from '../environments/enivornment';
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private baseUrl = environment.apiBaseUrl;
-
+  // BehaviorSubject holds login state, initial value based on token
   private isLoggedInSubject = new BehaviorSubject<boolean>(!!localStorage.getItem('token'));
   public isLoggedIn$ = this.isLoggedInSubject.asObservable();
 
@@ -23,27 +23,25 @@ export class AuthService {
 
   login(username: string, password: string): Observable<any> {
     return this.http.post(`${this.baseUrl}/login/`, { username, password }).pipe(
-      tap((response: any) => {
-        const token = response?.token;
-        const user = response?.user || {};
-
-        if (token) {
-          localStorage.setItem('token', token);
+      tap((response: any) => { 
+        // Store token and update observable
+        if (response) {
+          localStorage.setItem('token', response.token);
           this.isLoggedInSubject.next(true);
         }
-
-        if (user?.id) {
-          localStorage.setItem('userId', user.id);
-          this.userIdSubject.next(user.id);
-        }
-
-        if (user?.username || response?.username) {
-          const name = user.username || response.username;
-          localStorage.setItem('username', name);
-          this.usernameSubject.next(name);
+        if (response?.user) {
+          localStorage.setItem('userId', response.user.id);
+          localStorage.setItem('username', response.user.username);
+          this.usernameSubject.next(response.user.username);
+          this.userIdSubject.next(response.user.id);
         }
       })
     );
+  }
+
+  getUserId(): number | null {
+    const id = this.userIdSubject.value;
+    return id ? id : null;
   }
 
   logout() {
@@ -53,23 +51,5 @@ export class AuthService {
     this.isLoggedInSubject.next(false);
     this.usernameSubject.next('');
     this.userIdSubject.next(null);
-  }
-
-  get token(): string | null {
-    return localStorage.getItem('token');
-  }
-
-  get username(): string | null {
-    return localStorage.getItem('username');
-  }
-
-  get userId(): number | null {
-    const id = localStorage.getItem('userId');
-    return id ? Number(id) : null;
-  }
-
-  getUserId(): number | null {
-    const id = this.userIdSubject.value;
-    return id ? id : null;
   }
 }
