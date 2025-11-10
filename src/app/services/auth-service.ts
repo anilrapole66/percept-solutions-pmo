@@ -7,7 +7,7 @@ import { environment } from '../environments/enivornment';
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private baseUrl = environment.apiBaseUrl;
-  // BehaviorSubject holds login state, initial value based on token
+
   private isLoggedInSubject = new BehaviorSubject<boolean>(!!localStorage.getItem('token'));
   public isLoggedIn$ = this.isLoggedInSubject.asObservable();
 
@@ -24,7 +24,6 @@ export class AuthService {
   login(username: string, password: string): Observable<any> {
     return this.http.post(`${this.baseUrl}/login/`, { username, password }).pipe(
       tap((response: any) => { 
-        // Store token and update observable
         if (response) {
           localStorage.setItem('token', response.token);
           this.isLoggedInSubject.next(true);

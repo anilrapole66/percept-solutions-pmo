@@ -17,7 +17,6 @@ export class Loginpage {
   constructor(private authService: AuthService, private router: Router) {}
 
   onLogin() {
-    // debugger
     this.errorMessage = '';
     this.authService.login(this.username, this.password).subscribe({
       next: (response: any) => {

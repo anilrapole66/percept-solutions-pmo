@@ -7,7 +7,6 @@
   </div>
 
   <form (ngSubmit)="saveEmployee()">
-    <!-- Basic info -->
     <div class="form-group">
       <label>Full Name</label>
       <input type="text" [(ngModel)]="employee.full_name" name="name" required />
@@ -41,12 +40,11 @@
       />
     </div>
 
-    <!-- Dynamic Dropdowns -->
     <div class="form-group">
       <label>Date of Joining</label>
       <input type="date" [(ngModel)]="employee.date_of_joining" name="date_of_joining" />
     </div>
-    <!-- Pass Type -->
+
     <div class="form-group">
       <label>Pass Type</label>
       <select [(ngModel)]="employee.pass_type" name="pass_type" required>
@@ -57,7 +55,7 @@
       </select>
     </div>
 
-    <!-- Main Account -->
+    
     <div class="form-group">
       <label>Main Account</label>
       <select
@@ -73,7 +71,7 @@
       </select>
     </div>
 
-    <!-- End Client -->
+    
     <div class="form-group">
       <label>End Client</label>
       <select [(ngModel)]="employee.end_client" name="end_client" required>

@@ -8,19 +8,19 @@
 
   <div class="month-selector">
     <label>Select Month:</label>
-    <input type="month" [(ngModel)]="selectedMonth" (change)="onMonthChange()" />
+    <input type="month" [(ngModel)]="selectedMonth" (change)="onMonthSelected()" />
   </div>
 
-  <div *ngIf="weeks.length > 0">
+  <div *ngIf="weeksList.length > 0">
     <div class="week-navigation">
       <h3>
-        Week {{ currentWeekIndex + 1 }}
-        ({{ currentWeek.startDate | date : 'MMM d' }} - {{ currentWeek.endDate | date : 'MMM d' }})
+        Week {{ activeWeekIndex + 1 }}
+        ({{ activeWeek.startDate | date: 'MMM d' }} - {{ activeWeek.endDate | date: 'MMM d' }})
       </h3>
-      <button (click)="nextWeek()" [disabled]="currentWeekIndex === weeks.length - 1">
+      <button (click)="showPreviousWeek()" [disabled]="activeWeekIndex === 0">⬅️ Previous</button>
+      <button (click)="showNextWeek()" [disabled]="activeWeekIndex === weeksList.length - 1">
         Next ➡️
       </button>
-      <button (click)="prevWeek()" [disabled]="currentWeekIndex === 0">⬅️ Previous</button>
     </div>
 
     <table class="timesheet-table">
@@ -28,49 +28,53 @@
         <tr>
           <th>Task</th>
           <th>Type</th>
-          <th *ngFor="let day of currentWeek.days">{{ day.date }}<br />{{ day.dayName }}</th>
+          <th *ngFor="let day of activeWeek.days">{{ day.date }}<br />{{ day.dayName }}</th>
           <th>Total</th>
         </tr>
       </thead>
 
       <tbody>
-        <tr *ngFor="let task of currentWeek.tasks">
+        <tr *ngFor="let row of activeWeek.taskRows">
           <td>
-            <select [(ngModel)]="task.task" (change)="onTaskChange(task)" required>
-              <option value="">-- Select Task --</option>
-              <option *ngFor="let t of taskOptions" [value]="t.id">{{ t.name }}</option>
+            <select [(ngModel)]="row.taskId" (change)="onTaskSelected(row)" required>
+              <option [ngValue]="null">-- Select Task --</option>
+              <option *ngFor="let task of taskCatalog" [ngValue]="task.id">{{ task.name }}</option>
             </select>
           </td>
           <td>
-            <select [(ngModel)]="task.type" required>
-              <option value="">-- Select Type --</option>
-              <option *ngFor="let ty of task.typeOptions" [value]="ty.id">{{ ty.name }}</option>
+            <select [(ngModel)]="row.typeId" required>
+              <option [ngValue]="null">-- Select Type --</option>
+              <option *ngFor="let type of row.availableTypes" [ngValue]="type.id">
+                {{ type.name }}
+              </option>
             </select>
           </td>
 
-          <td *ngFor="let day of currentWeek.days; let i = index">
+          <td *ngFor="let day of activeWeek.days; let i = index">
             <ng-container *ngIf="!day.isWeekend; else weekendCell">
-              <input type="number" [(ngModel)]="task.hours[i]" min="0" max="8" />
+              <input type="number" [(ngModel)]="row.hoursPerDay[i]" min="0" max="8" />
             </ng-container>
             <ng-template #weekendCell>—</ng-template>
           </td>
 
-          <td>{{ getTaskTotal(task) }}</td>
+          <td >{{ calculateRowTotal(row) }}</td>
         </tr>
       </tbody>
 
       <tfoot>
         <tr>
           <th colspan="2">Total</th>
-          <th *ngFor="let day of currentWeek.days; let i = index">{{ getDayTotal(i) }}</th>
-          <th>{{ getGrandTotal() }}</th>
+          <th *ngFor="let day of activeWeek.days; let i = index">
+            {{ calculateDayTotal(i) }}
+          </th>
+          <th>{{ calculateWeekTotal() }}</th>
         </tr>
       </tfoot>
     </table>
 
     <div class="actions">
-      <button (click)="addTask()">+ Add Row</button>
-      <button (click)="submitTimesheet()">Submit Monthly Timesheet</button>
+      <button (click)="addNewRow()">+ Add Task</button>
+      <button (click)="submitMonthlyTimesheet()">Submit</button>
     </div>
   </div>
 </div>

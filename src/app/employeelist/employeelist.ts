@@ -40,11 +40,10 @@ export class Employeelist {
     this.empdetailService.setEmployee();
     this.router.navigate(['/employeedetails']);
   }
-  // Trigger hidden file input
   triggerFileInput() {
     this.fileInput.nativeElement.click();
   }
-  // Handle file selection
+  
   onFileSelected(event: any) {
     const file: File = event.target.files[0];
     if (file) {
@@ -52,7 +51,6 @@ export class Employeelist {
     }
   }
 
-  // Upload to backend
   uploadExcel(file: File) {
     const formData = new FormData();
     formData.append('file', file);

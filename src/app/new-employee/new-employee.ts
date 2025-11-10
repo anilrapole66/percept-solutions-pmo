@@ -35,7 +35,6 @@ export class NewEmployee implements OnInit {
     this.joiningDates = ['2021-01-10', '2022-05-20', '2023-03-12'];
   }
 
-  /** ✅ Add new employee */
   addNewEmployee() {
     this.httpclient.post(`${this.baseUrl}/add_employee/`, this.employee).subscribe({
       next: () => {
@@ -49,7 +48,6 @@ export class NewEmployee implements OnInit {
     });
   }
 
-  /** ✅ Load main accounts on init */
   loadMainAccounts() {
     this.httpclient.get(`${this.baseUrl}/Main_Clients/`).subscribe({
       next: (data: any) => (this.mainAccounts = data),
@@ -57,15 +55,6 @@ export class NewEmployee implements OnInit {
     });
   }
 
-  /** ✅ Load end clients when main account changes */
-  // onMainAccountChange(mainAccountId: number) {
-  //   this.mainAccountsId = mainAccountId;
-  //   this.httpclient.get(`http://127.0.0.1:8000/api/endclients/?main_client_id=${mainAccountId}`)
-  //     .subscribe({
-  //       next: (data: any) => (this.endClients = data),
-  //       error: (err) => console.error('Error fetching end clients:', err),
-  //     });
-  // }
   onMainAccountChange(event: Event) {
     const selectElement = event.target as HTMLSelectElement;
     const mainAccountId = Number(selectElement.value);
@@ -78,7 +67,6 @@ export class NewEmployee implements OnInit {
     }
   }
 
-  /** ✅ Load pass types */
   loadPassTypes() {
     this.httpclient.get(`${this.baseUrl}/pass_types/`).subscribe({
       next: (data: any) => (this.passTypes = data),

@@ -1,29 +1,30 @@
 import { CommonModule } from '@angular/common';
-import { HttpClient } from '@angular/common/http';
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { HttpClient } from '@angular/common/http';
+import { Router, RouterLink } from '@angular/router';
 import { environment } from '../environments/enivornment';
 import { AuthService } from '../services/auth-service';
 
-interface Task {
-  task: number | null;
-  type: number | null;
-  hours: number[];
-  typeOptions?: any[];
+interface TaskRow {
+  taskId: number | null;
+  typeId: number | null;
+  hoursPerDay: number[];
+  availableTypes?: any[];
+  totalHours: number | null;
 }
 
-interface Day {
+interface DayInfo {
   date: string;
   dayName: string;
   isWeekend: boolean;
 }
 
-interface Week {
+interface WeekData {
   startDate: Date;
   endDate: Date;
-  days: Day[];
-  tasks: Task[]; // ✅ Added: store tasks for each week
+  days: DayInfo[];
+  taskRows: TaskRow[];
 }
 
 @Component({
@@ -36,184 +37,230 @@ interface Week {
 export class Timesheet implements OnInit {
   userId!: number | null;
   selectedMonth: string = '';
-  weeks: Week[] = [];
-  currentWeekIndex: number = 0;
+  weeksList: WeekData[] = [];
+  activeWeekIndex: number = 0;
+  taskCatalog: any[] = [];
 
-  taskOptions: any[] = [];
   private baseUrl = environment.apiBaseUrl;
 
-  constructor(private http: HttpClient, private authService: AuthService) {}
+  constructor(private http: HttpClient, private authService: AuthService, private router: Router) {}
 
   ngOnInit(): void {
     this.userId = this.authService.getUserId();
-    this.loadTaskOptions();
+    this.fetchAllTasks().then(() => {
+      if (this.selectedMonth) {
+        this.loadUserTimesheet(this.userId!, this.selectedMonth);
+      }
+    });
   }
 
-  get currentWeek(): Week {
-    return this.weeks[this.currentWeekIndex];
+  get activeWeek(): WeekData {
+    return this.weeksList[this.activeWeekIndex];
   }
 
-  onMonthChange() {
-    if (this.selectedMonth) {
-      this.generateWeeksForMonth(this.selectedMonth);
-      this.currentWeekIndex = 0;
-      // Try to fetch user’s existing timesheet
-      this.getTimesheetByUser(1); // ✅ Replace 1 with logged-in user ID
-    }
+  onMonthSelected(): void {
+    if (!this.selectedMonth) return;
+
+    this.generateWeeks(this.selectedMonth);
+    this.activeWeekIndex = 0;
+    this.loadUserTimesheet(this.userId!, this.selectedMonth);
   }
 
-  generateWeeksForMonth(monthStr: string) {
-    const [year, month] = monthStr.split('-').map(Number);
+  private generateWeeks(monthString: string): void {
+    const [year, month] = monthString.split('-').map(Number);
     const firstDay = new Date(year, month - 1, 1);
     const lastDay = new Date(year, month, 0);
 
-    const weeks: Week[] = [];
+    const weeks: WeekData[] = [];
     let current = new Date(firstDay);
 
     while (current <= lastDay) {
       const start = new Date(current);
-      const end = new Date(current);
-      end.setDate(start.getDate() + 6);
+      const days: DayInfo[] = [];
 
-      const days: Day[] = [];
       for (let i = 0; i < 7 && current <= lastDay; i++) {
         const dayName = current.toLocaleDateString('en-US', { weekday: 'short' });
-        const isWeekend = dayName === 'Sat' || dayName === 'Sun';
         days.push({
           date: current.getDate().toString(),
           dayName,
-          isWeekend,
+          isWeekend: dayName === 'Sat' || dayName === 'Sun',
         });
         current.setDate(current.getDate() + 1);
       }
 
-      // ✅ Initialize tasks per week
+      const end = new Date(current);
       weeks.push({
         startDate: start,
         endDate: end,
         days,
-        tasks: [
-          { task: null, type: null, hours: Array(7).fill(0), typeOptions: [] },
-          { task: null, type: null, hours: Array(7).fill(0), typeOptions: [] },
-          { task: null, type: null, hours: Array(7).fill(0), typeOptions: [] },
-        ],
+        taskRows: Array(1)
+          .fill(null)
+          .map(() => this.createEmptyTaskRow()),
       });
     }
 
-    this.weeks = weeks;
+    this.weeksList = weeks;
   }
 
-  loadTaskOptions() {
-    this.http.get(`${this.baseUrl}/tasks/`).subscribe({
-      next: (data: any) => (this.taskOptions = data),
-      error: (err) => console.error('Error fetching tasks:', err),
-    });
+  private createEmptyTaskRow(): TaskRow {
+    return {
+      taskId: null,
+      typeId: null,
+      hoursPerDay: Array(7).fill(0),
+      availableTypes: [],
+      totalHours: null,
+    };
   }
 
-  onTaskChange(taskRow: Task) {
-    if (taskRow.task) {
-      this.http.get(`${this.baseUrl}/types/${taskRow.task}/`).subscribe({
-        next: (data: any) => (taskRow.typeOptions = data),
-        error: (err) => console.error('Error fetching types:', err),
+  private fetchAllTasks(): Promise<void> {
+    return new Promise((resolve, reject) => {
+      this.http.get(`${this.baseUrl}/tasks/`).subscribe({
+        next: (data: any) => {
+          this.taskCatalog = data;
+          resolve();
+        },
+        error: (err) => {
+          console.error('Error loading task catalog:', err);
+          reject(err);
+        },
       });
-    } else {
-      taskRow.typeOptions = [];
-      taskRow.type = null;
-    }
-  }
-
-  // ✅ Helper getters to compute totals for current week
-  getTaskTotal(task: Task): number {
-    return task.hours.reduce((sum, val) => sum + (val || 0), 0);
-  }
-
-  getDayTotal(dayIndex: number): number {
-    return this.currentWeek.tasks.reduce((sum, task) => sum + (task.hours[dayIndex] || 0), 0);
-  }
-
-  getGrandTotal(): number {
-    return this.currentWeek.tasks.reduce((sum, task) => sum + this.getTaskTotal(task), 0);
-  }
-
-  prevWeek() {
-    if (this.currentWeekIndex > 0) {
-      this.currentWeekIndex--;
-    }
-  }
-
-  nextWeek() {
-    if (this.currentWeekIndex < this.weeks.length - 1) {
-      this.currentWeekIndex++;
-    }
-  }
-
-  addTask() {
-    this.currentWeek.tasks.push({
-      task: null,
-      type: null,
-      hours: Array(7).fill(0),
-      typeOptions: [],
     });
   }
 
-  // ✅ Create or Update timesheet to backend
-  submitTimesheet() {
+  onTaskSelected(row: TaskRow): void {
+    if (!row.taskId) {
+      row.availableTypes = [];
+      row.typeId = null;
+      return;
+    }
+
+    this.http.get(`${this.baseUrl}/types/${row.taskId}/`).subscribe({
+      next: (data: any) => (row.availableTypes = data),
+      error: (err) => console.error('Error loading type options:', err),
+    });
+  }
+
+  calculateRowTotal(row: TaskRow): number {
+    return row.hoursPerDay.reduce((sum, h) => sum + (h || 0), 0);
+  }
+
+  calculateDayTotal(dayIndex: number): number {
+    return this.activeWeek.taskRows.reduce((sum, r) => sum + (r.hoursPerDay[dayIndex] || 0), 0);
+  }
+
+  calculateWeekTotal(): number {
+    return this.activeWeek.taskRows.reduce((sum, r) => sum + this.calculateRowTotal(r), 0);
+  }
+
+  showPreviousWeek(): void {
+    if (this.activeWeekIndex > 0) this.activeWeekIndex--;
+  }
+
+  showNextWeek(): void {
+    if (this.activeWeekIndex < this.weeksList.length - 1) this.activeWeekIndex++;
+  }
+
+  addNewRow(): void {
+    this.activeWeek.taskRows.push(this.createEmptyTaskRow());
+  }
+
+  submitMonthlyTimesheet(): void {
     if (!this.selectedMonth) {
       alert('Please select a month before submitting.');
       return;
     }
 
     const payload = {
-      user_id: this.userId, // logged-in user ID
+      user_id: this.userId,
       month: this.selectedMonth,
-      weeks: this.weeks.map((w) => ({
-        startDate: this.formatDate(w.startDate),
-        endDate: this.formatDate(w.endDate),
-        tasks: w.tasks.map((t) => ({
-          task: t.task,
-          type: t.type,
-          hours: t.hours,
+      weeks: this.weeksList.map((w) => ({
+        startDate: this.toDateString(w.startDate),
+        endDate: this.toDateString(w.endDate),
+        taskRows: w.taskRows.map((r) => ({
+          task_id: r.taskId,
+          type_id: r.typeId,
+          hours: r.hoursPerDay,
+          total_hours: r.totalHours,
         })),
       })),
     };
+
+    console.log('Payload →', payload);
+
     this.http.post(`${this.baseUrl}/timesheet_save/${this.userId}/`, payload).subscribe({
       next: (res) => {
-        console.log('✅ Timesheet saved:', res);
+        console.log('✅ Timesheet submitted:', res);
         alert('Timesheet submitted successfully!');
+        this.router.navigate(['/employeelist']);
       },
       error: (err) => {
-        console.error('❌ Error submitting timesheet:', err);
-        alert('Error submitting timesheet.');
+        console.error('❌ Timesheet submission error:', err);
+        alert('Failed to submit timesheet.');
       },
     });
   }
 
-  private formatDate(date: any): string {
-    if (!date) return '';
-    const d = new Date(date);
-    // Format as YYYY-MM-DD (no time)
-    return d.toISOString().split('T')[0];
-  }
-
-  // ✅ Fetch user’s timesheet from backend
-  getTimesheetByUser(userId: number) {
-    this.http.get(`${this.baseUrl}/timesheet/${userId}/`).subscribe({
+  loadUserTimesheet(userId: number, month: string): void {
+    this.http.get(`${this.baseUrl}/timesheet_get/${userId}/${this.selectedMonth}`).subscribe({
       next: (data: any) => {
-        if (data && data.weeks) {
-          // Restore data into week objects
-          this.weeks.forEach((week, i) => {
-            if (data.weeks[i]) {
-              week.tasks = data.weeks[i].tasks.map((t: any) => ({
-                task: t.task,
-                type: t.type,
-                hours: t.hours,
-                typeOptions: [],
-              }));
+        if (!data?.weeks) return;
+
+        // Map backend -> frontend field names
+        this.weeksList = data.weeks.map((week: any) => ({
+          startDate: new Date(week.startDate),
+          endDate: new Date(week.endDate),
+          days: this.generateDays(week.startDate, week.endDate),
+          taskRows: week.taskRows.map((row: any) => ({
+            taskId: row.task_id, // ✅ Fix key
+            typeId: row.type_id, // ✅ Fix key
+            hoursPerDay: row.hours || [], // ✅ Align array
+            totalHours: row.total_hours, // Optional display
+            availableTypes: [], // Will load dynamically
+          })),
+        }));
+
+        // ✅ Load type options dynamically per task row
+        this.weeksList.forEach((week) => {
+          week.taskRows.forEach((row) => {
+            if (row.taskId) {
+              this.http.get(`${this.baseUrl}/types/${row.taskId}/`).subscribe({
+                next: (typeData: any) => {
+                  row.availableTypes = typeData;
+                  // Ensure the existing typeId matches
+                  const found = typeData.find((t: any) => t.id === row.typeId);
+                  if (!found) row.typeId = null;
+                },
+                error: (err) => console.error('Error loading type options:', err),
+              });
             }
           });
-        }
+        });
+
+        console.log('✅ Loaded timesheet:', this.weeksList);
       },
-      error: (err) => console.error('Error fetching user timesheet:', err),
+      error: (err) => console.error('❌ Failed to fetch user timesheet:', err),
     });
+  }
+
+  private generateDays(startDate: string, endDate: string) {
+    const days: any[] = [];
+    let current = new Date(startDate);
+    const end = new Date(endDate);
+
+    while (current <= end) {
+      const dayName = current.toLocaleDateString('en-US', { weekday: 'short' });
+      days.push({
+        date: current.getDate().toString(),
+        dayName,
+        isWeekend: dayName === 'Sat' || dayName === 'Sun',
+      });
+      current.setDate(current.getDate() + 1);
+    }
+
+    return days;
+  }
+
+  private toDateString(date: Date): string {
+    return new Date(date).toISOString().split('T')[0];
   }
 }

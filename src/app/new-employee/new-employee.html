@@ -7,7 +7,6 @@
   </div>
 
   <form (ngSubmit)="addNewEmployee()">
-    <!-- Basic info -->
     <div class="form-group">
       <label>Full Name</label>
       <input type="text" [(ngModel)]="employee.full_name" name="name" required />
@@ -41,7 +40,6 @@
       />
     </div>
 
-    <!-- Dynamic Dropdowns -->
     <div class="form-group">
       <label>Date of Joining</label>
       <input type="date" [(ngModel)]="employee.date_of_joining" name="date_of_joining" />
